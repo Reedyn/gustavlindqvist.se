@@ -18,13 +18,13 @@ layout: fragment.njk
 	</ul>
 </li>
 {% elif steam.recently_played_games.length %}<li><span>🎮</span><span>Jag spelar{% for game in steam.recently_played_games %} <img class="icon -rounded" src="{{ ('https://media.steampowered.com/steamcommunity/public/images/apps/'+game.appid+'/'+game.img_icon_url+'.jpg') | proxyImage(48)}}" alt=""> <a lang="en" id="{{ game.appid }}" href="{{ game.url }}">{{ game.name }}</a>{% endfor %}</span></li>{% endif %}
-{% if goodreads.currently_reading.length >= 2 %}
+{% if hardcover.currently_reading.length >= 2 %}
 		<li>
 			<span>📚</span><span>Jag läser:</span>
 			<ul class="-icons">
-				{% for book in goodreads.currently_reading %}<li><img src="{{ book.book_small_image_url | proxyImage(48)}}" alt=""><a id="{{ book.book_id }}" href="{{ book.url }}"><em lang="en">{{ book.title }}</em></a> av {{ book.author }}</li>{% endfor %}
+				{% for current_read in hardcover.currently_reading %}<li><img src="{{ current_read.book.image.url | proxyImage(48)}}" alt=""><a id="{{ current_read.book.id }}" href="https://hardcover.app/books/{{ current_read.book.slug }}"><em lang="en">{{ current_read.book.title }}</em></a> av {{ current_read.book.contributions[0].author.name }}</li>{% endfor %}
 			</ul>
 		</li>
-{% elif goodreads.currently_reading.length %}
-		<li><span>📚</span><span>Jag läser {% for book in goodreads.currently_reading %}<a id="{{ book.book_id }}" href="{{ book.url }}"><em lang="en">{{ book.title }}</em></a> av {{ book.author }}{% endfor %}</span></li>
+{% elif hardcover.currently_reading.length %}
+		<li><span>📚</span><span>Jag läser {% for current_read in hardcover.currently_reading %}<a id="{{ current_read.book.id }}" href="https://hardcover.app/books/{{ current_read.book.slug }}"><em lang="en">{{ current_read.book.title }}</em></a> av {{ current_read.book.contributions[0].author.name }}{% endfor %}</span></li>
 {% endif %}
