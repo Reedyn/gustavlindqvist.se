@@ -68,9 +68,13 @@ export default async () => {
 
 	const currentlyReadingBooks = await getCurrentlyReadingBooks();
 
-	console.log(currentlyReadingBooks);
-	console.log(currentlyReadingBooks[0]?.book?.image?.url);
-	console.log(currentlyReadingBooks[0]?.book?.contributions);
+	console.log(
+		'[' + '\x1b[35m%s\x1b[0m',
+		'Hardcover' + '\x1b[0m' + ']:',
+		'Grabbed',
+		currentlyReadingBooks.length,
+		'currently read books.',
+	);
 
 	return {
 		currently_reading: currentlyReadingBooks,
