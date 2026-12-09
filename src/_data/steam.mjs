@@ -2,7 +2,7 @@
 import fetch from '@11ty/eleventy-fetch';
 import 'dotenv/config';
 
-function minutesToHoursMinutes(num) {
+function minutesToHoursMinutes (num) {
 	let hours = Math.floor(num / 60);
 	let minutes = num % 60;
 	let string;
@@ -47,7 +47,9 @@ export default async () => {
 					game.playtime_forever_pretty = minutesToHoursMinutes(game.playtime_forever);
 				});
 
-				const filteredGames = games.filter((game) => game.playtime_2weeks > 60);
+				const filteredGames = games
+					.filter((game) => game.playtime_2weeks > 60)
+					.filter((game) =>  game.appid !== 250820);
 
 				console.log(
 					'[' + '\x1b[37m%s\x1b[0m',
