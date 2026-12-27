@@ -58,7 +58,7 @@ export default async () => {
 
 	const getPack = async (packId) => {
 		let pack = {};
-		const packUrl = `https://api.packstack.io/pack/trip/${packId}/public`;
+		const packUrl = `https://api.packstack.io/pack/trip/${packId}`;
 		try {
 			const rawPackData = await fetch(packUrl, {
 				duration: '3h',
@@ -184,7 +184,7 @@ export default async () => {
 	packstack.packs.push(await getPack('2123'));
 	packstack.packs.push(await getPack('2720'));
 
-	packstack.packs.sort()
+	packstack.packs.sort();
 
 	return packstack;
 };
