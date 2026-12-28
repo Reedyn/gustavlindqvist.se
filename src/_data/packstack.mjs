@@ -9,7 +9,7 @@ const DIRECTUS_URL = 'https://cms.gustavlindqvist.se/items/packstack';
 export default async () => {
 	// ─── Directus token storage (same pattern as strava.mjs) ──────────────
 
-	async function setToken(access_token, refresh_token, expiration_date) {
+	async function setToken (access_token, refresh_token, expiration_date) {
 		const response = await nodeFetch(DIRECTUS_URL, {
 			headers: {
 				authorization: 'Bearer ' + process.env.DIRECTUS_TOKEN,
@@ -30,7 +30,7 @@ export default async () => {
 		return undefined;
 	}
 
-	async function getToken() {
+	async function getToken () {
 		const response = await nodeFetch(DIRECTUS_URL, {
 			headers: {
 				authorization: 'Bearer ' + process.env.DIRECTUS_TOKEN,
@@ -48,17 +48,15 @@ export default async () => {
 
 	// ─── OAuth token refresh ──────────────────────────────────────────────
 
-	async function getAccessToken() {
+	async function getAccessToken () {
 		const tokens = await getToken();
 
 		if (!tokens) {
-			throw new Error(
-				'No tokens found in Directus. Run scripts/packstack-setup.mjs first.',
-			);
+			throw new Error('No tokens found in Directus. Run scripts/packstack-setup.mjs first.');
 		}
 
 		// Missing expiration dates count as expired so tokens get refreshed.
-		function parseExpiry(value) {
+		function parseExpiry (value) {
 			if (!value) return new Date(0);
 			return new Date(value);
 		}
@@ -67,49 +65,37 @@ export default async () => {
 		const clientId = tokens.client_id || process.env.PACKSTACK_CLIENT_ID;
 
 		if (!clientId) {
-			throw new Error(
-				'No client_id found. Run scripts/packstack-setup.mjs first.',
-			);
+			throw new Error('No client_id found. Run scripts/packstack-setup.mjs first.');
 		}
 
-		if (
-			typeof tokens.access_token === 'undefined' ||
-			expirationDate < new Date()
-		) {
+		if (typeof tokens.access_token === 'undefined' || expirationDate < new Date()) {
 			console.log(
 				'[' + '\x1b[34m%s\x1b[0m',
-				'Packstack' + '\x1b[0m' + ':',
+				'Packstack' + '\x1b[0m' + ']:',
 				'access token expired, refreshing...',
 			);
 
-			const response = await nodeFetch(
-				`${PACKSTACK_ISSUER}/oauth/token`,
-				{
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/x-www-form-urlencoded',
-					},
-					body: new URLSearchParams({
-						grant_type: 'refresh_token',
-						refresh_token: tokens.refresh_token,
-						client_id: clientId,
-						resource: PACKSTACK_MCP_URL,
-					}).toString(),
+			const response = await nodeFetch(`${PACKSTACK_ISSUER}/oauth/token`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/x-www-form-urlencoded',
 				},
-			);
+				body: new URLSearchParams({
+					grant_type: 'refresh_token',
+					refresh_token: tokens.refresh_token,
+					client_id: clientId,
+					resource: PACKSTACK_MCP_URL,
+				}).toString(),
+			});
 
 			if (!response.ok) {
 				const text = await response.text();
-				throw new Error(
-					`Token refresh failed: ${response.status} ${text}`,
-				);
+				throw new Error(`Token refresh failed: ${response.status} ${text}`);
 			}
 
 			const newTokens = await response.json();
 			const newExpiryDate = newTokens.expires_in
-				? new Date(
-						Date.now() + newTokens.expires_in * 1000,
-					).toISOString()
+				? new Date(Date.now() + newTokens.expires_in * 1000).toISOString()
 				: new Date(Date.now() + 3600 * 1000).toISOString();
 
 			await setToken(
@@ -128,7 +114,7 @@ export default async () => {
 
 	let requestId = 0;
 
-	async function mcpCall(accessToken, method, params = {}) {
+	async function mcpCall (accessToken, method, params = {}) {
 		const response = await nodeFetch(PACKSTACK_MCP_URL, {
 			method: 'POST',
 			headers: {
@@ -152,9 +138,7 @@ export default async () => {
 		const data = await response.json();
 
 		if (data.error) {
-			throw new Error(
-				`MCP error ${data.error.code}: ${data.error.message}`,
-			);
+			throw new Error(`MCP error ${data.error.code}: ${data.error.message}`);
 		}
 
 		return data.result;
@@ -164,7 +148,7 @@ export default async () => {
 	 * Call an MCP tool and extract the structured data from the response.
 	 * Handles both structuredContent and text content (JSON string).
 	 */
-	async function callTool(accessToken, toolName, args = {}) {
+	async function callTool (accessToken, toolName, args = {}) {
 		const result = await mcpCall(accessToken, 'tools/call', {
 			name: toolName,
 			arguments: args,
@@ -310,7 +294,7 @@ export default async () => {
 
 	const accessToken = await getAccessToken();
 
-	async function listTrips() {
+	async function listTrips () {
 		const result = await callTool(accessToken, 'list_trips', {
 			when: 'all',
 		});
@@ -319,7 +303,7 @@ export default async () => {
 
 		console.log(
 			'[' + '\x1b[34m%s\x1b[0m',
-			'Packstack' + '\x1b[0m' + ':',
+			'Packstack' + '\x1b[0m' + ']:',
 			'found',
 			trips.length + ' trips',
 		);
@@ -342,7 +326,7 @@ export default async () => {
 	 *             product_variant: {name}|null,
 	 *             category: {category_id} } }
 	 */
-	function mapItem(mcpItem, categoryName) {
+	function mapItem (mcpItem, categoryName) {
 		const weightGrams = mcpItem.weight?.grams ?? mcpItem.weight ?? 0;
 
 		return {
@@ -357,15 +341,13 @@ export default async () => {
 				consumable: mcpItem.consumable ?? false,
 				brand: mcpItem.brand ? { name: mcpItem.brand } : null,
 				product: mcpItem.product ? { name: mcpItem.product } : null,
-				product_variant: mcpItem.product_variant
-					? { name: mcpItem.product_variant }
-					: null,
+				product_variant: mcpItem.product_variant ? { name: mcpItem.product_variant } : null,
 				category: { category_id: getCategoryId(categoryName) },
 			},
 		};
 	}
 
-	function getCategoryId(categoryName) {
+	function getCategoryId (categoryName) {
 		return categoryMap[categoryName]?.category_id ?? defaultCategory.category_id;
 	}
 
@@ -374,7 +356,7 @@ export default async () => {
 	 * by the site templates. Each pack in the trip becomes one entry
 	 * in the output array.
 	 */
-	function processTrip(mcpData) {
+	function processTrip (mcpData) {
 		const packs = [];
 
 		for (const mcpPack of mcpData.packs || []) {
@@ -385,9 +367,7 @@ export default async () => {
 				const categoryName = mcpCategory.category;
 				const meta = categoryMap[categoryName] || defaultCategory;
 
-				const items = (mcpCategory.items || []).map((item) =>
-					mapItem(item, categoryName),
-				);
+				const items = (mcpCategory.items || []).map((item) => mapItem(item, categoryName));
 
 				// Calculate category total weight from items
 				const categoryTotalWeight = items.reduce((sum, item) => {
@@ -412,7 +392,11 @@ export default async () => {
 
 			pack.name = mcpData.trip?.title || mcpPack.title || 'Unknown';
 			pack.id = mcpPack.pack_id;
-			pack.packId = mcpData.trip?.trip_id || mcpPack.pack_id;
+			pack.public_url = mcpData.trip?.public_url;
+			pack.public_id = mcpData.trip?.public_url
+				? mcpData.trip.public_url.replace(/\/$/, '').split('/').pop()
+				: undefined;
+			pack.pack_id = mcpData.trip?.trip_id || mcpPack.pack_id;
 			pack.total_weight = totals.total_weight?.grams ?? 0;
 			pack.base_weight = totals.base_weight?.grams ?? 0;
 			pack.worn_weight = totals.worn_weight?.grams ?? 0;
@@ -431,14 +415,19 @@ export default async () => {
 				start_date: mcpData.trip?.start_date,
 				end_date: mcpData.trip?.end_date,
 				public_url: mcpData.trip?.public_url,
+				public_id: mcpData.trip?.public_url
+					? mcpData.trip.public_url.replace(/\/$/, '').split('/').pop()
+					: undefined,
 				visibility: mcpData.trip?.visibility,
 			};
 
 			console.log(
 				'[' + '\x1b[34m%s\x1b[0m',
-				'Packstack' + '\x1b[0m' + ':',
+				'Packstack' + '\x1b[0m' + ']:',
 				'Loaded pack:',
 				pack.name,
+				pack.trip.public_id,
+				pack.trip.public_url,
 				`(${contents.length} categories, ${totals.item_count ?? 0} items)`,
 			);
 
@@ -479,11 +468,7 @@ export default async () => {
 
 		packstack.packs.sort((a, b) => a.name.localeCompare(b.name));
 	} catch (err) {
-		console.error(
-			'[' + '\x1b[34m%s\x1b[0m',
-			'Packstack' + '\x1b[0m' + ':',
-			err.message,
-		);
+		console.error('[' + '\x1b[34m%s\x1b[0m', 'Packstack' + '\x1b[0m' + ':', err.message);
 	}
 
 	return packstack;

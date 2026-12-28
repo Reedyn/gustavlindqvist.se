@@ -1,11 +1,12 @@
 export default {
 	pack: (pack) => {
-		function prettyDigits(number) {
+		function prettyDigits (number) {
 			return number.toString().replace(/(?!^)(?=(?:\d{3})+(?:\.|$))/gm, ' ');
 		}
 
 		if (pack) {
-			let outputString = `<section class="pack" data-name="${pack.name}" data-id="${pack.packId}">`;
+			let outputString = `<section class="pack" data-name="${pack.name}" data-id="${pack.public_id}">`;
+			outputString += `<p><a href="${pack.trip.public_url}">${pack.name} på Packstack.io</a></p>`;
 			pack.contents.forEach((category) => {
 				const color =
 					typeof category.color !== 'undefined' && category.color.length
@@ -64,7 +65,7 @@ export default {
 		return '';
 	},
 	packInventory: (pack) => {
-		function prettyDigits(number) {
+		function prettyDigits (number) {
 			return number.toString().replace(/(?!^)(?=(?:\d{3})+(?:\.|$))/gm, ' ');
 		}
 
