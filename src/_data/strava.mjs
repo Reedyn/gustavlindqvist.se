@@ -3,7 +3,23 @@ import nodeFetch from 'node-fetch';
 import fetch from '@11ty/eleventy-fetch';
 import 'dotenv/config';
 
+/**
+ * Loads Strava data for Eleventy by resolving a valid access token and fetching
+ * athlete details and recent public activities.
+ *
+ * @returns {Promise<{athlete: Object, activities: Array}>} Strava athlete data
+ * and visible activity data.
+ */
 export default async () => {
+	/**
+	 * Persists updated Strava OAuth tokens and their expiry date to Directus.
+	 *
+	 * @param {string} access_token - Strava OAuth access token.
+	 * @param {string} refresh_token - Strava OAuth refresh token.
+	 * @param {string} expiry_date - ISO timestamp for when the access token expires.
+	 * @returns {Promise<Object|undefined>} Updated Directus Strava token data, or
+	 * undefined if the request fails.
+	 */
 	async function setToken (access_token, refresh_token, expiry_date) {
 		let config = {
 			headers: {
@@ -27,6 +43,12 @@ export default async () => {
 		return undefined;
 	}
 
+	/**
+	 * Fetches the stored Strava OAuth token data from Directus.
+	 *
+	 * @returns {Promise<Object|undefined>} Stored Strava token data, or undefined if
+	 * the request fails.
+	 */
 	async function getToken () {
 		let config = {
 			headers: {
@@ -45,9 +67,25 @@ export default async () => {
 		return undefined;
 	}
 
+	/**
+	 * Returns a valid Strava access token, refreshing and persisting it when the
+	 * stored token is missing or expired.
+	 *
+	 * @returns {Promise<string>} A valid Strava OAuth access token.
+	 */
 	async function getAccessToken () {
 		const tokens = await getToken();
-		const expirationDate = new Date(tokens.expiry_date);
+
+		// Directus returns naive UTC datetimes without a timezone suffix.
+		// Parse as UTC, not local time, or tokens look expired early on
+		// machines behind UTC (e.g. CET).
+		function parseExpiry (value) {
+			if (!value) return new Date(0);
+			const s = String(value);
+			return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(s) ? s : s + 'Z');
+		}
+
+		const expirationDate = parseExpiry(tokens.expiry_date);
 
 		if (typeof tokens.access_token === 'undefined' || expirationDate < new Date()) {
 			let response = await nodeFetch('https://www.strava.com/api/v3/oauth/token', {
@@ -77,6 +115,11 @@ export default async () => {
 
 	const accessToken = await getAccessToken();
 
+	/**
+	 * Fetches the authenticated Strava athlete profile.
+	 *
+	 * @returns {Promise<Object>} Strava athlete profile data.
+	 */
 	async function getAthlete () {
 		const athlete = await fetch('https://www.strava.com/api/v3/athlete', {
 			duration: '1d',
@@ -91,6 +134,13 @@ export default async () => {
 		return athlete;
 	}
 
+	/**
+	 * Fetches recent Strava activities, enriches them with display-friendly fields,
+	 * filters out non-public activities, and returns the visible activities.
+	 *
+	 * @returns {Promise<Array>} Public Strava activities with calculated date, distance,
+	 * pace, and average speed fields.
+	 */
 	async function getActivities () {
 		const activities = await fetch(
 			'https://www.strava.com/api/v3/athlete/activities?per_page=200',
