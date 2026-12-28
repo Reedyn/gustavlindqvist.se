@@ -9,7 +9,7 @@ const DIRECTUS_URL = 'https://cms.gustavlindqvist.se/items/packstack';
 export default async () => {
 	// ─── Directus token storage (same pattern as strava.mjs) ──────────────
 
-	async function setToken(access_token, refresh_token, expiry_date) {
+	async function setToken(access_token, refresh_token, expiration_date) {
 		const response = await nodeFetch(DIRECTUS_URL, {
 			headers: {
 				authorization: 'Bearer ' + process.env.DIRECTUS_TOKEN,
@@ -19,7 +19,7 @@ export default async () => {
 			body: JSON.stringify({
 				access_token,
 				refresh_token,
-				expiry_date,
+				expiration_date,
 			}),
 		});
 
@@ -57,16 +57,13 @@ export default async () => {
 			);
 		}
 
-		// Directus returns naive UTC datetimes without a timezone suffix.
-		// Parse as UTC, not local time, or tokens look expired early on
-		// machines behind UTC (e.g. CET).
+		// Missing expiration dates count as expired so tokens get refreshed.
 		function parseExpiry(value) {
 			if (!value) return new Date(0);
-			const s = String(value);
-			return new Date(/(Z|[+-]\d{2}:?\d{2})$/.test(s) ? s : s + 'Z');
+			return new Date(value);
 		}
 
-		const expirationDate = parseExpiry(tokens.expiry_date);
+		const expirationDate = parseExpiry(tokens.expiration_date);
 		const clientId = tokens.client_id || process.env.PACKSTACK_CLIENT_ID;
 
 		if (!clientId) {
