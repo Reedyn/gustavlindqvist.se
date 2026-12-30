@@ -24,7 +24,7 @@ export default {
 					let metaString = '';
 					if (typeof item.worn !== 'undefined' && item.worn) {
 						metaString =
-							' <span class="list-item__bottom-right secondary"><svg class="icon" role="presentation" style="color: #5E35B1" aria-label="Buren" width="12" height="12" viewBox="0 0 24 24"><use xmlns:xlink="http://www.w3.org/1999/xlink" href="/assets/icons/tshirt-crew.svg#icon"></use></svg></span>';
+							' <span class="list-item__bottom-right secondary"><svg class="icon" role="presentation" style="color: #5E35B1" width="12" height="12" viewBox="0 0 24 24"><use xmlns:xlink="http://www.w3.org/1999/xlink" href="/assets/icons/tshirt-crew.svg#icon"></use></svg></span>';
 					} else if (typeof item.consumable !== 'undefined' && item.consumable) {
 						metaString =
 							' <span class="list-item__bottom-right secondary">Förbrukningsvara</span>';
@@ -85,7 +85,7 @@ export default {
 					let metaString = '';
 					if (typeof item.worn !== 'undefined' && item.worn) {
 						metaString =
-							' <span class="list-item__bottom-right secondary"><svg class="icon" role="presentation" style="color: #5E35B1" aria-label="Buren" width="12" height="12" viewBox="0 0 24 24"><use xmlns:xlink="http://www.w3.org/1999/xlink" href="/assets/icons/tshirt-crew.svg#icon"></use></svg></span>';
+							' <span class="list-item__bottom-right secondary"><svg class="icon" role="presentation" style="color: #5E35B1" width="12" height="12" viewBox="0 0 24 24"><use xmlns:xlink="http://www.w3.org/1999/xlink" href="/assets/icons/tshirt-crew.svg#icon"></use></svg></span>';
 					} else if (typeof item.consumable !== 'undefined' && item.consumable) {
 						metaString =
 							' <span class="list-item__bottom-right secondary">Förbrukningsvara</span>';
